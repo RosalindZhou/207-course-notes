@@ -27,19 +27,88 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+abstract class BorrowableItem {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceItem
 
-' TODO: add the arrows between all of your types.
+class Member {
+  - memberNumber : String
+  - lateFeeBalance : BigDecimal
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(library : Library, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Library {
+  + findMember(memberNumber : String) : Member
+  + findItem(catalogueNumber : String) : Item
+  + addItem(item : Item) : void
+  + borrow(member : Member, item : BorrowableItem) : Loan
+  + isOnLoan(item : BorrowableItem) : boolean
+  + placeHold(member : Member, item : BorrowableItem) : Hold
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returnedOn : LocalDate
+  + isActive() : boolean
+}
+
+class Hold {
+  - placedOn : LocalDate
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+Library "1" -- "0..*" Item : catalogue
+Library "1" -- "0..*" Member : registers
+Library "1" -- "0..*" Loan : records
+Library "1" -- "0..*" Hold : queues
+Loan "0..*" -- "1" Member : borrower
+Loan "0..*" -- "1" BorrowableItem : item
+Hold "0..*" -- "1" Member : placed by
+Hold "0..*" -- "1" BorrowableItem : for
+Librarian ..> Library : adds items
+Librarian ..> Member : waives fees
+
+note right of Book
+  Loan period: 21 days
+end note
+
+note right of DVD
+  Loan period: 7 days
+end note
+
+' Nouns: Library, Item, Book, DVD, ReferenceItem, Member, Librarian, Loan and
+' Hold have distinct roles. Title, catalogue number, member number and late
+' fee balance are attributes. The loan periods are values. The catalogue is
+' the library's collection of items. No common person class is needed for the
+' two roles because the specification gives them no shared state or behavior.
+'
+' Walk-through:
+' 1. Library finds the member by member number and the item by catalogue number.
+' 2. Library checks the item's Loan records. A loan with no return date is active.
+' 3. If the item is on loan, Library creates a Hold for that member and item and
+'    adds it to the item's queue. Otherwise, Library declines the request.
+'
+' BorrowableItem could store the current loan for a direct lookup, but that
+' reference would need to stay in sync with returns and the loan records.
+' Library keeps Loan records as the source of truth and finds the active loan
+' for the item. This keeps loan history in one place at the cost of a lookup.
 
 @enduml
