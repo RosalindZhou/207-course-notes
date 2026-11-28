@@ -1,4 +1,5 @@
-import java.awt.FlowLayout;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -9,9 +10,8 @@ import javax.swing.SwingUtilities;
 /**
  * Exercise (Chapter 4: GUIs with Swing) — matching a layout.
  *
- * Press ▶ on {@code main} to open the window. Right now every component is
- * crammed into a single row. Rearrange the components in {@link #buildForm()} —
- * using nested panels and layout managers (see 4.2) — so the window matches the
+ * Press ▶ on {@code main} to open the window. The nested panels and layout
+ * managers in {@link #buildForm()} arrange the components to match the
  * target screenshot in the notes: the two labelled text fields stacked
  * vertically, with the "Submit" and "Cancel" buttons centred in a row beneath
  * them.
@@ -26,20 +26,30 @@ import javax.swing.SwingUtilities;
 public class RegistrationForm {
 
   /**
-   * Builds the form panel. Change the layout here — the components you need are
-   * all present, but they are arranged in a single row rather than stacked.
+   * Builds the form panel with two field rows and a centered button row.
    *
    * @return the form's root panel
    */
   public static JPanel buildForm() {
-    JPanel panel = new JPanel(new FlowLayout());
-    panel.add(new JLabel("First name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JLabel("Last name:"));
-    panel.add(new JTextField(12));
-    panel.add(new JButton("Submit"));
-    panel.add(new JButton("Cancel"));
-    return panel;
+    JPanel firstNameRow = new JPanel();
+    firstNameRow.add(new JLabel("First name:"));
+    firstNameRow.add(new JTextField(12));
+
+    JPanel lastNameRow = new JPanel();
+    lastNameRow.add(new JLabel("Last name:"));
+    lastNameRow.add(new JTextField(12));
+
+    JPanel buttonRow = new JPanel();
+    buttonRow.add(new JButton("Submit"));
+    buttonRow.add(new JButton("Cancel"));
+
+    JPanel form = new JPanel();
+    form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+    form.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+    form.add(firstNameRow);
+    form.add(lastNameRow);
+    form.add(buttonRow);
+    return form;
   }
 
   /** Shows the form in a window so you can compare it with the target picture. */
